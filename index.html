@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Para você, meu amor</title>
+<meta name="claude:search" content="Página romântica em forma de carta: um envelope lacrado com um coração que se abre ao toque e revela uma carta de amor, com uma melodia de caixinha de música. Depois vêm fotos do casal em polaroids, um contador do tempo juntos, cartões com motivos de amor que deslizam para o lado e uma pergunta final com corações. Fundo vinho com corações flutuando, feita para abrir no celular por QR Code.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Parisienne&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: terno, íntimo, pouco texto, muito ar.
+   IDEA: uma carta de verdade — envelope lacrado que ela abre com o dedo.
+   PICTURE: o envelope grande no centro, com lacre de coração; corações subindo ao fundo.
+   COLOUR and TYPE: vinho profundo, rosa-pétala, dourado suave; Parisienne nos títulos, Manrope no texto.
+   LAYOUT: uma coluna estreita centrada (celular primeiro), seções em sequência como páginas da carta. */
+:root{color-scheme:dark;--bg:#2a0a16;--bg2:#3d0f22;--ink:#fbe9ee;--soft:#e9b8c6;--rose:#f06f8f;--gold:#f2c879;--paper:#fff6f3;--pink:#ffd7e1}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg) 70%) fixed;color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100svh}
+#hearts{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main{position:relative;z-index:1}
+.band{padding:clamp(40px,7vw,90px) max(6vw,20px);max-width:760px;margin:0 auto;text-align:center}
+h1,h2,.script{font-family:Parisienne,cursive;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(44px,11vw,76px);color:var(--pink)}
+h2{font-size:clamp(36px,8vw,52px);color:var(--pink);margin-bottom:18px}
+p{margin:0 0 14px}
+.muted{color:var(--soft)}
+
+/* Capa / envelope */
+#capa{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:32px 20px}
+#capa .muted{font-size:17px}
+.env{position:relative;width:min(84vw,380px);aspect-ratio:3/2;cursor:pointer;border:0;padding:0;background:none;perspective:900px;-webkit-tap-highlight-color:transparent}
+.env:focus-visible{outline:3px solid var(--gold);outline-offset:8px;border-radius:12px}
+.env .corpo{position:absolute;inset:0;border-radius:10px;background:linear-gradient(160deg,#f7c9d4,#e597aa);box-shadow:0 24px 50px -18px #000c,inset 0 -2px 0 #0002;overflow:hidden}
+.env .corpo::before,.env .corpo::after{content:"";position:absolute;bottom:0;width:60%;height:100%;background:linear-gradient(#eda5b7,#de8ba0)}
+.env .corpo::before{left:0;clip-path:polygon(0 0,100% 100%,0 100%)}
+.env .corpo::after{right:0;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.env .aba{position:absolute;left:0;right:0;top:0;height:62%;background:linear-gradient(#f9d3dc,#ea9fb2);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s cubic-bezier(.6,0,.3,1);z-index:3;filter:drop-shadow(0 3px 2px #0003)}
+.env .lacre{position:absolute;left:50%;top:62%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0425f,#9e1534);display:grid;place-items:center;z-index:4;box-shadow:0 4px 10px #0006;transition:opacity .4s,transform .4s;animation:bate 1.6s ease-in-out infinite}
+.env .lacre svg{width:30px;fill:#ffd7e1}
+.env .bilhete{position:absolute;left:8%;right:8%;top:10%;bottom:8%;background:var(--paper);border-radius:6px;z-index:2;transition:transform .9s .35s cubic-bezier(.3,.7,.2,1);display:grid;place-items:center;color:#9e1534;font:28px Parisienne,cursive}
+.env.aberto .aba{transform:rotateX(180deg);z-index:1}
+.env.aberto .lacre{opacity:0;transform:scale(.4);animation:none}
+.env.aberto .bilhete{transform:translateY(-55%)}
+@keyframes bate{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+.dica{font-size:14px;color:var(--soft);letter-spacing:.02em}
+#resto{display:none}
+#resto.on{display:block;animation:surge 1s ease both}
+@keyframes surge{from{opacity:0;transform:translateY(24px)}}
+
+/* Carta */
+.carta{background:var(--paper);color:#4a1526;border-radius:14px;padding:clamp(26px,6vw,52px);text-align:left;box-shadow:0 30px 60px -30px #000b;position:relative}
+.carta .script{font-size:clamp(34px,8vw,46px);color:#b0213f;margin-bottom:14px}
+.carta p{font-size:17px}
+.carta .ass{text-align:right;font:32px Parisienne,cursive;color:#b0213f;margin:18px 0 0}
+
+/* Contador */
+.cont{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
+.cont div{background:#ffffff10;border:1px solid #ffffff1c;border-radius:14px;padding:16px 6px}
+.cont b{display:block;font-size:clamp(26px,7vw,40px);color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.1}
+.cont span{font-size:13px;color:var(--soft)}
+
+/* Motivos (carrossel) */
+.trilho{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 18px;scrollbar-width:none}
+.trilho::-webkit-scrollbar{display:none}
+.card{flex:0 0 min(78vw,320px);scroll-snap-align:center;background:linear-gradient(160deg,#ffffff14,#ffffff06);border:1px solid #ffffff22;border-radius:18px;padding:28px 22px;text-align:left;min-height:190px}
+.card .n{font:40px Parisienne,cursive;color:var(--rose);display:block;margin-bottom:6px}
+.card p{font-size:17px;margin:0}
+.nav{display:flex;justify-content:center;gap:12px;margin-top:6px}
+button.b{font:600 16px Manrope,sans-serif;min-height:48px;padding:0 24px;border-radius:999px;border:1px solid #ffffff40;background:transparent;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.b:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button.b.cheio{background:var(--rose);border-color:var(--rose);color:#fff;box-shadow:0 10px 24px -10px var(--rose)}
+
+/* Fotos (polaroids) */
+.fotos{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:20px 8px 26px;scrollbar-width:none;justify-content:safe center}
+.fotos::-webkit-scrollbar{display:none}
+.pola{flex:0 0 min(72vw,260px);scroll-snap-align:center;background:#fff;padding:12px 12px 0;border-radius:4px;box-shadow:0 22px 40px -18px #000d;transition:transform .3s;margin:0}
+.pola:nth-child(odd){transform:rotate(-3deg)}.pola:nth-child(even){transform:rotate(2.5deg)}
+.pola:hover{transform:rotate(0) scale(1.03)}
+.pola img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:2px;background:#eee}
+.pola figcaption{font:26px Parisienne,cursive;color:#9e1534;text-align:center;padding:10px 4px 14px;line-height:1.1}
+
+/* Música */
+#som{position:fixed;right:16px;bottom:16px;z-index:5;width:52px;height:52px;border-radius:50%;border:1px solid #ffffff40;background:#3d0f22cc;color:var(--ink);font-size:22px;cursor:pointer;display:none;backdrop-filter:blur(6px)}
+#som.on{display:block}
+#som:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* Pergunta final */
+.perg{position:relative;min-height:220px}
+.botoes{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:22px;position:relative;min-height:60px}
+#nao{transition:transform .25s}
+#resposta{display:none;margin-top:20px}
+#resposta.on{display:block;animation:surge .8s ease both}
+footer{text-align:center;padding:30px 20px 50px;color:var(--soft);font-size:14px}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="hearts" aria-hidden="true"></canvas>
+<main>
+  <section id="capa">
+    <h1 id="titulo">Para você, meu amor</h1>
+    <button class="env" id="env" aria-label="Abrir a carta">
+      <span class="corpo"></span>
+      <span class="bilhete">te amo</span>
+      <span class="aba"></span>
+      <span class="lacre"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-10-9.2C.3 8.4 2.2 4 6.2 4c2.4 0 4.2 1.4 5.8 3.4C13.6 5.4 15.4 4 17.8 4c4 0 5.9 4.4 4.2 7.8C19.5 16.4 12 21 12 21z"/></svg></span>
+    </button>
+    <p class="dica" id="dica">toque no envelope para abrir</p>
+  </section>
+
+  <div id="resto">
+    <section class="band">
+      <div class="carta">
+        <p class="script" id="saud">Meu amor,</p>
+        <div id="textoCarta"></div>
+        <p class="ass" id="ass">Com todo o meu amor</p>
+      </div>
+    </section>
+
+    <section class="band">
+      <h2>Nossos momentos</h2>
+      <div class="fotos" id="fotos"></div>
+      <p class="muted">deslize para o lado →</p>
+    </section>
+
+    <section class="band" id="secCont">
+      <h2>Juntos há</h2>
+      <div class="cont">
+        <div><b id="cd">0</b><span>dias</span></div>
+        <div><b id="ch">0</b><span>horas</span></div>
+        <div><b id="cm">0</b><span>minutos</span></div>
+        <div><b id="cs">0</b><span>segundos</span></div>
+      </div>
+      <p class="muted" style="margin-top:14px" id="desdeTxt"></p>
+    </section>
+
+    <section class="band">
+      <h2>Alguns motivos pelos quais eu te amo</h2>
+      <div class="trilho" id="trilho"></div>
+      <div class="nav">
+        <button class="b" id="ant" aria-label="Motivo anterior">←</button>
+        <button class="b" id="prox" aria-label="Próximo motivo">→</button>
+      </div>
+    </section>
+
+    <section class="band perg">
+      <h2 id="pergunta">Quer continuar escrevendo essa história comigo?</h2>
+      <div class="botoes" id="botoes">
+        <button class="b cheio" id="sim">Sim ❤</button>
+        <button class="b" id="nao">Não</button>
+      </div>
+      <div id="resposta">
+        <h2>Eu sabia!</h2>
+        <p class="muted">Você é o meu lugar favorito no mundo.</p>
+      </div>
+    </section>
+
+    <footer id="rodape">feito com carinho, só pra você</footer>
+  </div>
+</main>
+<button id="som" aria-label="Pausar música">♫</button>
+
+<script>
+{
+/* ====== EDITE AQUI ====== */
+const CONFIG = {
+  nomeDela: "Meu amor",          // ex: "Ana"
+  nomeDele: "",                  // ex: "Alexandre" (assinatura da carta)
+  desde: null,                   // data que começaram a namorar, ex: "2023-03-12" (null = esconde o contador)
+  carta: [
+    "Eu queria um jeito diferente de te dizer o que sinto, então fiz este cantinho só pra você.",
+    "Cada dia ao seu lado deixa tudo mais leve. Seu sorriso arruma o meu dia, seu abraço é onde eu descanso, e a sua risada é o som que eu mais gosto de ouvir.",
+    "Obrigado por ser exatamente quem você é. Eu escolho você hoje, amanhã e em todos os dias que vierem."
+  ],
+  fotos: [
+    ["fotos/3.jpg", "meu lugar favorito"],
+    ["fotos/2.jpg", "nossos rolês"],
+    ["fotos/1.jpg", "nós dois ❤"]
+  ],
+  motivos: [
+    "O seu sorriso, que muda o meu dia na hora.",
+    "O jeito que você cuida de mim, até nas coisas pequenas.",
+    "A sua risada, que é a minha música favorita.",
+    "Porque com você eu posso ser eu mesmo.",
+    "Seu abraço, que é o lugar mais seguro que eu conheço.",
+    "Porque cada plano meu agora tem você dentro.",
+    "Simplesmente porque é você."
+  ]
+};
+/* ======================== */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+$("titulo").textContent = "Para você, " + CONFIG.nomeDela;
+$("saud").textContent = CONFIG.nomeDela + ",";
+$("ass").textContent = CONFIG.nomeDele ? "Com todo o meu amor, " + CONFIG.nomeDele : "Com todo o meu amor";
+$("textoCarta").innerHTML = CONFIG.carta.map(p => "<p>" + esc(p) + "</p>").join("");
+$("trilho").innerHTML = CONFIG.motivos.map((m, i) =>
+  '<article class="card"><span class="n">' + (i + 1) + '</span><p>' + esc(m) + '</p></article>').join("");
+
+$("fotos").innerHTML = CONFIG.fotos.map(([src, leg]) =>
+  '<figure class="pola"><img src="' + esc(src) + '" alt="' + esc(leg) + '" loading="lazy"><figcaption>' + esc(leg) + '</figcaption></figure>').join("");
+
+/* Música: caixinha de música (melodia original, feita no navegador) */
+let ac = null, mestre = null, tocando = false, timer = null, prox = 0, idx = 0;
+const N = n => 440 * Math.pow(2, (n - 69) / 12);
+// [nota MIDI, duração em tempos] — C, Am, F, G
+const mel = [[76,1],[79,1],[84,2],[83,1],[79,1],[76,2],[81,1],[79,1],[77,1],[76,1],[74,2],[72,2],
+             [76,1],[79,1],[84,2],[86,1],[84,1],[83,2],[81,1],[79,1],[77,1],[74,1],[72,4]];
+const acordes = [[48,55,64],[45,52,60],[41,48,57],[43,50,59]];
+const bpm = 76, tb = 60 / bpm;
+function nota(f, t, dur, vol) {
+  for (const [mult, v] of [[1, 1], [2, .25], [3, .08]]) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sine"; o.frequency.value = f * mult;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v, t + .01);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(mestre); o.start(t); o.stop(t + dur + .05);
+  }
+}
+let compasso = 0, tempoNoCompasso = 0;
+function agenda() {
+  while (prox < ac.currentTime + .3) {
+    const [n, d] = mel[idx];
+    nota(N(n), prox, d * tb * 1.8, .16);
+    if (tempoNoCompasso === 0) {
+      acordes[compasso % 4].forEach((a, k) => nota(N(a), prox + k * tb / 3, tb * 4, .07));
+    }
+    prox += d * tb; tempoNoCompasso += d;
+    while (tempoNoCompasso >= 4) { tempoNoCompasso -= 4; compasso++; }
+    idx = (idx + 1) % mel.length;
+    if (idx === 0) { compasso = 0; tempoNoCompasso = 0; }
+  }
+}
+function tocar() {
+  try {
+    if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); mestre = ac.createGain(); mestre.gain.value = .9; mestre.connect(ac.destination); }
+    ac.resume(); prox = ac.currentTime + .1; tocando = true;
+    timer = setInterval(agenda, 100); agenda();
+    $("som").classList.add("on"); $("som").textContent = "♫"; $("som").setAttribute("aria-label", "Pausar música");
+  } catch (e) {}
+}
+function pausar() {
+  tocando = false; clearInterval(timer);
+  if (ac) ac.suspend();
+  $("som").textContent = "♪̸"; $("som").setAttribute("aria-label", "Tocar música");
+}
+$("som").addEventListener("click", () => {
+  if (tocando) pausar(); else { if (ac) { ac.resume(); prox = ac.currentTime + .1; tocando = true; timer = setInterval(agenda, 100); $("som").textContent = "♫"; } else tocar(); }
+});
+
+/* Abrir envelope */
+const env = $("env"), resto = $("resto");
+env.addEventListener("click", () => {
+  if (env.classList.contains("aberto")) { resto.scrollIntoView({behavior: "smooth"}); return; }
+  tocar();
+  env.classList.add("aberto");
+  env.setAttribute("aria-label", "Ler a carta");
+  $("dica").textContent = "role para baixo ↓";
+  burst(innerWidth / 2, env.getBoundingClientRect().top + 40, 26);
+  setTimeout(() => { resto.classList.add("on"); }, 900);
+  setTimeout(() => { resto.scrollIntoView({behavior: "smooth"}); }, 1700);
+});
+
+/* Contador */
+if (!CONFIG.desde) { $("secCont").style.display = "none"; }
+else {
+  const [y, mo, d] = CONFIG.desde.split("-").map(Number);
+  const inicio = new Date(y, mo - 1, d);
+  $("desdeTxt").textContent = "desde " + inicio.toLocaleDateString("pt-BR", {day: "numeric", month: "long", year: "numeric"});
+  const tick = () => {
+    let s = Math.max(0, Math.floor((Date.now() - inicio) / 1000));
+    $("cd").textContent = Math.floor(s / 86400).toLocaleString("pt-BR");
+    $("ch").textContent = Math.floor(s % 86400 / 3600);
+    $("cm").textContent = Math.floor(s % 3600 / 60);
+    $("cs").textContent = s % 60;
+  };
+  tick(); setInterval(tick, 1000);
+}
+
+/* Carrossel */
+const trilho = $("trilho");
+const passo = dir => {
+  const c = trilho.querySelector(".card");
+  if (c) trilho.scrollBy({left: dir * (c.offsetWidth + 14), behavior: "smooth"});
+};
+$("ant").addEventListener("click", () => passo(-1));
+$("prox").addEventListener("click", () => passo(1));
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") passo(1);
+  if (e.key === "ArrowLeft") passo(-1);
+});
+
+/* Botão "Não" foge */
+const nao = $("nao"), frases = ["Tem certeza?", "Pensa de novo…", "Não vale!", "Erro: botão quebrado", "Só tem o Sim 😌"];
+let fugas = 0;
+const foge = e => {
+  e.preventDefault();
+  const box = $("botoes").getBoundingClientRect();
+  const maxX = Math.min(140, box.width / 2 - 40);
+  nao.style.transform = "translate(" + ((Math.random() * 2 - 1) * maxX) + "px," + ((Math.random() * 2 - 1) * 40) + "px)";
+  nao.textContent = frases[fugas++ % frases.length];
+};
+nao.addEventListener("pointerenter", foge);
+nao.addEventListener("click", foge);
+$("sim").addEventListener("click", e => {
+  $("botoes").style.display = "none";
+  $("resposta").classList.add("on");
+  for (let i = 0; i < 4; i++) setTimeout(() => burst(Math.random() * innerWidth, innerHeight * (.3 + Math.random() * .4), 30), i * 250);
+});
+
+/* Corações flutuando (canvas) */
+const cv = $("hearts"), ctx = cv.getContext("2d");
+const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W = 0, H = 0, dpr = 1, parts = [];
+const tam = () => { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+addEventListener("resize", tam); tam();
+const cores = ["#f06f8f", "#ffd7e1", "#e0425f", "#f2c879"];
+const novo = (x, y, rap) => ({
+  x, y, s: 6 + Math.random() * 12, vy: rap ? -(2 + Math.random() * 4) : -(0.3 + Math.random() * 0.6),
+  vx: rap ? (Math.random() * 2 - 1) * 3 : (Math.random() * 2 - 1) * 0.3, a: rap ? 1 : 0.15 + Math.random() * 0.35,
+  c: cores[Math.floor(Math.random() * cores.length)], rap, w: Math.random() * 6.28
+});
+function burst(x, y, n) { if (reduz) return; for (let i = 0; i < n; i++) parts.push(novo(x, y, true)); }
+function coracao(p) {
+  const s = p.s; ctx.save(); ctx.translate(p.x, p.y); ctx.globalAlpha = Math.max(0, p.a); ctx.fillStyle = p.c;
+  ctx.beginPath(); ctx.moveTo(0, s * .3);
+  ctx.bezierCurveTo(-s, -s * .4, -s * .5, -s * 1.1, 0, -s * .5);
+  ctx.bezierCurveTo(s * .5, -s * 1.1, s, -s * .4, 0, s * .3);
+  ctx.fill(); ctx.restore();
+}
+if (!reduz) {
+  for (let i = 0; i < 22; i++) parts.push(novo(Math.random() * W, Math.random() * H, false));
+  const loop = () => {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of parts) {
+      p.w += 0.02; p.x += p.vx + (p.rap ? 0 : Math.sin(p.w) * 0.3); p.y += p.vy;
+      if (p.rap) { p.vy += 0.05; p.a -= 0.012; }
+      else if (p.y < -20) { p.y = H + 20; p.x = Math.random() * W; }
+      coracao(p);
+    }
+    parts = parts.filter(p => !p.rap || p.a > 0);
+    requestAnimationFrame(loop);
+  };
+  loop();
+}
+}
+</script>
+</body>
+</html>
